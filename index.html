@@ -342,27 +342,29 @@
           <p class="text-xs text-neutral-400" data-i18n="s3Desc">Pilih durasi key dan selesaikan verifikasi untuk membuka akses.</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <button type="button" onclick="selectPlan('3H', this)" class="plan-card selected p-4 rounded-2xl bg-white/5 border border-white/10 text-left space-y-1 transition">
-            <span class="text-[10px] font-bold text-orange-400 uppercase tracking-wider">Standard</span>
-            <p class="font-display font-bold text-xl text-white">3 Jam</p>
-            <p class="text-[11px] font-mono-code text-neutral-400">DX3H-XXXX</p>
-          </button>
-          <button type="button" onclick="selectPlan('5H', this)" class="plan-card p-4 rounded-2xl bg-white/5 border border-white/10 text-left space-y-1 transition">
-            <span class="text-[10px] font-bold text-red-400 uppercase tracking-wider">Extended</span>
-            <p class="font-display font-bold text-xl text-white">5 Jam</p>
-            <p class="text-[11px] font-mono-code text-neutral-400">DX5H-XXXX</p>
-          </button>
+        <div class="p-4 rounded-2xl bg-red-500/12 border border-red-500/40 flex items-center justify-between">
+          <div class="space-y-0.5">
+            <span class="text-[10px] font-bold text-orange-400 uppercase tracking-wider" data-i18n="planBadge">Durasi Akses</span>
+            <p class="font-display font-bold text-xl text-white" data-i18n="plan24h">24 Jam Only</p>
+          </div>
+          <span class="px-3 py-1.5 rounded-xl bg-black/50 border border-white/10 font-mono-code text-xs font-bold text-orange-400">DX24-XXXX</span>
         </div>
 
         <div class="p-4 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between gap-3">
           <div>
             <p class="text-xs font-bold text-white" data-i18n="slTitle">A. Lewati Shortlink</p>
-            <p id="sl-sub" class="text-[11px] text-neutral-400" data-i18n="slDesc">Buka gerbang verifikasi utama</p>
+            <p id="sl-sub" class="text-[11px] text-neutral-400" data-i18n="slDesc">Buka link alpharede.com untuk lanjut</p>
           </div>
-          <button id="btn-shortlink" onclick="openShortlinkGate()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white btn-flame shrink-0">
+          <a
+            id="btn-shortlink"
+            href="https://alpharede.com/iMiDBckRZ9v"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="return handleShortlinkClick(event)"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold text-white btn-flame inline-flex items-center justify-center shrink-0 transition"
+          >
             Buka
-          </button>
+          </a>
         </div>
 
         <div class="space-y-3">
@@ -433,17 +435,17 @@
           <span>•</span>
           <span id="out-callsign" class="text-white">DAMXIT</span>
           <span>•</span>
-          <span id="out-plan" class="text-red-400 font-bold">3H</span>
+          <span id="out-plan" class="text-red-400 font-bold">24H</span>
         </div>
 
         <div class="p-5 rounded-2xl bg-black/60 border border-orange-500/40 space-y-3">
           <p class="text-[10px] uppercase tracking-[0.2em] text-neutral-400" data-i18n="keyCodeLabel">Kode Lisensi Unik</p>
           <div id="key-output" class="font-mono-code font-bold text-xl tracking-wider text-orange-400 select-all break-all">
-            DX3H-0000-0000
+            DX24-0000-0000
           </div>
           <div class="flex items-center justify-center gap-2 text-xs text-neutral-400">
             <span data-i18n="expiresLabel">Berakhir dalam:</span>
-            <span id="key-countdown" class="font-mono-code font-bold text-white">03:00:00</span>
+            <span id="key-countdown" class="font-mono-code font-bold text-white">24:00:00</span>
           </div>
         </div>
 
@@ -587,10 +589,13 @@
   </nav>
 
   <script>
+    const SHORTLINK_URL = 'https://alpharede.com/iMiDBckRZ9v';
+    const KEY_DURATION_SECONDS = 24 * 3600; // 24 jam only
+
     let lang = 'id';
     let sfxEnabled = true;
     let selectedChar = 'VANGUARD';
-    let selectedPlan = '3H';
+    let selectedPlan = '24H';
     let shortlinkDone = false;
     let ytDone = false;
     let waDone = false;
@@ -650,9 +655,11 @@
         nextBtn: 'Lanjutkan →',
         s3Badge: 'Tahap 03 • Akses',
         s3Title: 'Paket & Verifikasi',
-        s3Desc: 'Pilih durasi key dan selesaikan verifikasi untuk membuka akses.',
+        s3Desc: 'Durasi key otomatis 24 jam. Selesaikan verifikasi untuk membuka akses.',
+        planBadge: 'Durasi Akses',
+        plan24h: '24 Jam Only',
         slTitle: 'A. Lewati Shortlink',
-        slDesc: 'Buka gerbang verifikasi utama',
+        slDesc: 'Buka link alpharede.com untuk lanjut',
         socialLabel: 'B. Verifikasi Sosial',
         generateBtn: 'Generate Key →',
         s4Badge: 'Akses Terbuka',
@@ -680,9 +687,11 @@
         nextBtn: 'Continue →',
         s3Badge: 'Stage 03 • Access',
         s3Title: 'Plan & Verification',
-        s3Desc: 'Choose a duration and finish verification to unlock your key.',
+        s3Desc: 'Key duration is locked to 24 hours. Complete verification to unlock.',
+        planBadge: 'Access Duration',
+        plan24h: '24 Hours Only',
         slTitle: 'A. Pass Shortlink',
-        slDesc: 'Unlock the main verification gate',
+        slDesc: 'Open alpharede.com link to continue',
         socialLabel: 'B. Social Verification',
         generateBtn: 'Generate Key →',
         s4Badge: 'Access Granted',
@@ -802,51 +811,34 @@
       setStage(3);
     }
 
-    function selectPlan(plan, el) {
-      selectedPlan = plan;
-      document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
-      el.classList.add('selected');
+    function handleShortlinkClick(e) {
+      if (shortlinkDone) {
+        e.preventDefault();
+        return false;
+      }
       playSfx('click');
-    }
-
-    function openShortlinkGate() {
-      if (shortlinkDone) return;
-      const modal = document.getElementById('sl-modal');
-      const timerEl = document.getElementById('sl-timer');
-      const doneBtn = document.getElementById('sl-done-btn');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      doneBtn.disabled = true;
-      let left = 3;
-      timerEl.textContent = left;
-      playSfx('click');
-
-      const iv = setInterval(() => {
-        left--;
-        timerEl.textContent = left;
-        if (left <= 0) {
-          clearInterval(iv);
-          doneBtn.disabled = false;
-        }
-      }, 1000);
+      showToast(lang === 'id' ? 'Membuka shortlink alpharede.com...' : 'Opening alpharede.com shortlink...');
+      setTimeout(() => {
+        if (!shortlinkDone) finishShortlink();
+      }, 1500);
+      return true;
     }
 
     function finishShortlink() {
+      if (shortlinkDone) return;
       shortlinkDone = true;
-      const modal = document.getElementById('sl-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
 
       const btn = document.getElementById('btn-shortlink');
       btn.textContent = 'Done ✓';
-      btn.disabled = true;
-      btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 shrink-0';
+      btn.removeAttribute('href');
+      btn.onclick = (ev) => { ev.preventDefault(); return false; };
+      btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 inline-flex items-center justify-center shrink-0 transition cursor-default';
 
       const yt = document.getElementById('btn-yt');
       yt.className = 'px-3.5 py-2 rounded-xl text-xs font-bold text-white btn-flame inline-flex items-center justify-center shrink-0 transition';
 
       playSfx('success');
-      showToast(lang === 'id' ? 'Shortlink selesai! Lanjut Verify 1.' : 'Shortlink done! Proceed to Verify 1.');
+      showToast(lang === 'id' ? 'Shortlink terbuka! Lanjut Verify 1.' : 'Shortlink opened! Proceed to Verify 1.');
     }
 
     function handleYtTaskClick(e) {
@@ -902,7 +894,8 @@
     }
 
     function generateUniqueKey() {
-      const prefix = selectedPlan === '5H' ? 'DX5H' : 'DX3H';
+      selectedPlan = '24H';
+      const prefix = 'DX24';
       const used = JSON.parse(localStorage.getItem('damxit_keys') || '[]').map(item => item.key);
       let key;
       do {
@@ -912,18 +905,19 @@
     }
 
     function generateAndShowKey() {
+      selectedPlan = '24H';
       const callsign = document.getElementById('input-callsign').value.trim();
       const email = document.getElementById('input-email').value.trim();
       currentKey = generateUniqueKey();
 
       document.getElementById('out-char').textContent = selectedChar;
       document.getElementById('out-callsign').textContent = callsign;
-      document.getElementById('out-plan').textContent = selectedPlan;
+      document.getElementById('out-plan').textContent = '24H';
 
       const hist = JSON.parse(localStorage.getItem('damxit_keys') || '[]');
       hist.unshift({
         key: currentKey,
-        plan: selectedPlan,
+        plan: '24H',
         char: selectedChar,
         callsign,
         email,
@@ -942,11 +936,11 @@
           clearInterval(scrambleIv);
           outEl.textContent = currentKey;
         } else {
-          outEl.textContent = `DX${selectedPlan[0]}H-${randomSegment(4)}-${randomSegment(4)}`;
+          outEl.textContent = `DX24-${randomSegment(4)}-${randomSegment(4)}`;
         }
       }, 45);
 
-      startCountdown(selectedPlan === '5H' ? 5 * 3600 : 3 * 3600);
+      startCountdown(KEY_DURATION_SECONDS);
     }
 
     function startCountdown(seconds) {
@@ -979,10 +973,12 @@
       ring.style.strokeDashoffset = 440;
       bioHint.textContent = '0% • STANDBY';
 
+      selectedPlan = '24H';
       const slBtn = document.getElementById('btn-shortlink');
-      slBtn.disabled = false;
+      slBtn.setAttribute('href', SHORTLINK_URL);
+      slBtn.onclick = (ev) => handleShortlinkClick(ev);
       slBtn.textContent = 'Buka';
-      slBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold text-white btn-flame shrink-0';
+      slBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold text-white btn-flame inline-flex items-center justify-center shrink-0 transition';
 
       const ytBtn = document.getElementById('btn-yt');
       ytBtn.textContent = 'Verify 1';
