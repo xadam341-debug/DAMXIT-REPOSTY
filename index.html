@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DAMXIT // ACCESS CONSOLE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-obsidian: #080506;
+      --bg-card: rgba(18, 11, 11, 0.85);
+      --border-ember: rgba(239, 68, 68, 0.25);
+      --crimson: #ef4444;
+      --orange: #f97316;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 90% 80%, rgba(249, 115, 22, 0.1) 0%, transparent 40%);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Chakra Petch', sans-serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    #ember-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+    }
+
+    .scanline {
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.12) 0px,
+        rgba(0, 0, 0, 0.12) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.35;
+    }
+
+    .arena-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-ember);
+      box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .btn-flame {
+      background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+      box-shadow: 0 6px 24px -4px rgba(239, 68, 68, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-flame:hover:not(:disabled) {
+      box-shadow: 0 8px 28px -2px rgba(249, 115, 22, 0.65);
+      transform: translateY(-1px);
+    }
+
+    .btn-flame:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-flame:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .bio-ring-bg {
+      stroke: rgba(255, 255, 255, 0.08);
+    }
+
+    .bio-ring-progress {
+      stroke: url(#flameGradient);
+      stroke-dasharray: 440;
+      stroke-dashoffset: 440;
+      transition: stroke-dashoffset 0.05s linear;
+    }
+
+    .bottom-nav {
+      background: rgba(10, 6, 7, 0.92);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .nav-btn.active {
+      color: #f97316;
+    }
+
+    .nav-btn.active .nav-indicator {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    .nav-indicator {
+      opacity: 0;
+      transform: scaleX(0);
+      transition: all 0.25s ease;
+    }
+
+    .stage-panel {
+      display: none;
+      animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .stage-panel.active {
+      display: block;
+    }
+
+    .tab-view {
+      display: none;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .char-card.selected {
+      border-color: #f97316;
+      background: rgba(249, 115, 22, 0.14);
+      box-shadow: 0 0 20px rgba(249, 115, 22, 0.2);
+    }
+
+    .plan-card.selected {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.12);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+    }
+
+    .glow-text {
+      text-shadow: 0 0 20px rgba(249, 115, 22, 0.45);
+    }
+  </style>
+</head>
+<body class="pb-24">
+  <canvas id="ember-canvas"></canvas>
+  <div class="scanline"></div>
+
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-neutral-900/95 border border-orange-500/40 text-xs font-semibold text-white shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-[-10px]">
+    Notification
+  </div>
+
+  <header class="relative z-10 max-w-md mx-auto px-5 pt-6 pb-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl btn-flame flex items-center justify-center font-display font-bold text-lg tracking-wider">
+        DX
+      </div>
+      <div>
+        <h1 class="font-display font-bold text-base tracking-widest text-white leading-none">DAMXIT<span class="text-orange-500"> //</span></h1>
+        <p class="text-[10px] tracking-[0.2em] text-neutral-400 uppercase mt-1">Access Console</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btn-sfx" onclick="toggleSfx()" class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] font-semibold text-neutral-300 hover:border-orange-500/40 transition">
+        SFX: ON
+      </button>
+      <button id="btn-lang" onclick="toggleLang()" class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] font-bold text-orange-400 hover:border-orange-500/40 transition">
+        ID
+      </button>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-md mx-auto px-5 space-y-6">
+
+    <!-- ================= TAB 1: GET KEY ================= -->
+    <section id="tab-getkey" class="tab-view active space-y-6">
+
+      <div class="flex items-center justify-between gap-2 px-1">
+        <div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="step-bar-1" class="h-full bg-gradient-to-r from-red-500 to-orange-500 transition-all duration-500" style="width: 100%"></div>
+        </div>
+        <div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="step-bar-2" class="h-full bg-gradient-to-r from-red-500 to-orange-500 transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="step-bar-3" class="h-full bg-gradient-to-r from-red-500 to-orange-500 transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="step-bar-4" class="h-full bg-gradient-to-r from-red-500 to-orange-500 transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- STAGE 1: HUMAN BIOMETRIC VERIFICATION -->
+      <div id="stage-1" class="stage-panel active arena-card rounded-3xl p-7 text-center space-y-6">
+        <div class="space-y-2">
+          <span class="inline-block px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-[10px] font-bold tracking-[0.2em] text-red-400 uppercase" data-i18n="s1Badge">Tahap 01 • Keamanan</span>
+          <h2 class="font-display font-bold text-2xl text-white" data-i18n="s1Title">Verifikasi Manusia</h2>
+          <p class="text-xs text-neutral-400 leading-relaxed max-w-xs mx-auto" data-i18n="s1Desc">Tahan tombol pemindai di bawah hingga cincin energi penuh untuk membuktikan kamu bukan bot.</p>
+        </div>
+
+        <div class="relative w-44 h-44 mx-auto flex items-center justify-center select-none">
+          <svg class="w-44 h-44 -rotate-90" width="176" height="176" viewBox="0 0 160 160">
+            <defs>
+              <linearGradient id="flameGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ef4444" />
+                <stop offset="100%" stop-color="#f97316" />
+              </linearGradient>
+            </defs>
+            <circle class="bio-ring-bg" cx="80" cy="80" r="70" stroke-width="8" fill="none"></circle>
+            <circle id="bio-progress" class="bio-ring-progress" cx="80" cy="80" r="70" stroke-width="8" stroke-linecap="round" fill="none"></circle>
+          </svg>
+          <button
+            id="bio-hold-btn"
+            class="absolute inset-5 rounded-full bg-gradient-to-b from-neutral-800/90 to-neutral-950 border border-red-500/30 flex flex-col items-center justify-center gap-2 text-orange-400 active:scale-95 transition select-none touch-none"
+          >
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+              <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+              <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+              <path d="M2 12a10 10 0 0 1 18-6"/>
+              <path d="M2 16h.01"/>
+              <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+              <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+              <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+              <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+            </svg>
+            <span id="bio-status" class="text-[11px] font-display font-bold tracking-widest uppercase" data-i18n="holdText">Tahan</span>
+          </button>
+        </div>
+
+        <p id="bio-hint" class="text-[11px] text-neutral-500 font-mono-code">0% • STANDBY</p>
+      </div>
+
+      <!-- STAGE 2: OPERATOR PROFILE -->
+      <div id="stage-2" class="stage-panel arena-card rounded-3xl p-6 space-y-6">
+        <div class="space-y-1">
+          <span class="inline-block px-3 py-1 rounded-full bg-orange-500/15 border border-orange-500/30 text-[10px] font-bold tracking-[0.2em] text-orange-400 uppercase" data-i18n="s2Badge">Tahap 02 • Identitas</span>
+          <h2 class="font-display font-bold text-2xl text-white" data-i18n="s2Title">Profil Operator</h2>
+          <p class="text-xs text-neutral-400" data-i18n="s2Desc">Pilih karakter, isi callsign, dan tautkan akun Google.</p>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="text-[11px] font-bold uppercase tracking-wider text-neutral-300" data-i18n="charLabel">Pilih Karakter</label>
+          <div class="grid grid-cols-2 gap-3" id="char-grid">
+            <button type="button" onclick="selectChar('VANGUARD', this)" class="char-card selected p-3.5 rounded-2xl bg-white/5 border border-white/10 text-left flex items-center gap-3 transition">
+              <div class="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center text-red-400 shrink-0">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/></svg>
+              </div>
+              <div>
+                <p class="font-display font-bold text-xs text-white">VANGUARD</p>
+                <p class="text-[10px] text-neutral-400">Assault</p>
+              </div>
+            </button>
+            <button type="button" onclick="selectChar('STRIKER', this)" class="char-card p-3.5 rounded-2xl bg-white/5 border border-white/10 text-left flex items-center gap-3 transition">
+              <div class="w-10 h-10 rounded-xl bg-orange-500/20 flex items-center justify-center text-orange-400 shrink-0">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </div>
+              <div>
+                <p class="font-display font-bold text-xs text-white">STRIKER</p>
+                <p class="text-[10px] text-neutral-400">Rusher</p>
+              </div>
+            </button>
+            <button type="button" onclick="selectChar('PHANTOM', this)" class="char-card p-3.5 rounded-2xl bg-white/5 border border-white/10 text-left flex items-center gap-3 transition">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+              <div>
+                <p class="font-display font-bold text-xs text-white">PHANTOM</p>
+                <p class="text-[10px] text-neutral-400">Sniper</p>
+              </div>
+            </button>
+            <button type="button" onclick="selectChar('RECON', this)" class="char-card p-3.5 rounded-2xl bg-white/5 border border-white/10 text-left flex items-center gap-3 transition">
+              <div class="w-10 h-10 rounded-xl bg-rose-500/20 flex items-center justify-center text-rose-400 shrink-0">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+              <div>
+                <p class="font-display font-bold text-xs text-white">RECON</p>
+                <p class="text-[10px] text-neutral-400">Support</p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-neutral-300" data-i18n="nameLabel">Callsign / Nama</label>
+            <button type="button" onclick="randomCallsign()" class="text-[10px] font-bold text-orange-400 hover:underline">🎲 Acak</button>
+          </div>
+          <input id="input-callsign" type="text" maxlength="16" placeholder="Contoh: DAMXIT_PRO" class="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 focus:border-orange-500 outline-none text-sm font-medium text-white placeholder-neutral-500 transition" />
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-[11px] font-bold uppercase tracking-wider text-neutral-300" data-i18n="googleLabel">Akun Google</label>
+          <input id="input-email" type="email" placeholder="nama@gmail.com" class="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 focus:border-orange-500 outline-none text-sm font-medium text-white placeholder-neutral-500 transition" />
+        </div>
+
+        <button onclick="goToStage3()" class="w-full py-3.5 rounded-2xl btn-flame font-display font-bold text-sm tracking-widest uppercase text-white" data-i18n="nextBtn">
+          Lanjutkan →
+        </button>
+      </div>
+
+      <!-- STAGE 3: PLAN & VERIFICATION -->
+      <div id="stage-3" class="stage-panel arena-card rounded-3xl p-6 space-y-6">
+        <div class="space-y-1">
+          <span class="inline-block px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-[10px] font-bold tracking-[0.2em] text-red-400 uppercase" data-i18n="s3Badge">Tahap 03 • Akses</span>
+          <h2 class="font-display font-bold text-2xl text-white" data-i18n="s3Title">Paket & Verifikasi</h2>
+          <p class="text-xs text-neutral-400" data-i18n="s3Desc">Pilih durasi key dan selesaikan verifikasi untuk membuka akses.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="selectPlan('3H', this)" class="plan-card selected p-4 rounded-2xl bg-white/5 border border-white/10 text-left space-y-1 transition">
+            <span class="text-[10px] font-bold text-orange-400 uppercase tracking-wider">Standard</span>
+            <p class="font-display font-bold text-xl text-white">3 Jam</p>
+            <p class="text-[11px] font-mono-code text-neutral-400">DX3H-XXXX</p>
+          </button>
+          <button type="button" onclick="selectPlan('5H', this)" class="plan-card p-4 rounded-2xl bg-white/5 border border-white/10 text-left space-y-1 transition">
+            <span class="text-[10px] font-bold text-red-400 uppercase tracking-wider">Extended</span>
+            <p class="font-display font-bold text-xl text-white">5 Jam</p>
+            <p class="text-[11px] font-mono-code text-neutral-400">DX5H-XXXX</p>
+          </button>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-white" data-i18n="slTitle">A. Lewati Shortlink</p>
+            <p id="sl-sub" class="text-[11px] text-neutral-400" data-i18n="slDesc">Buka gerbang verifikasi utama</p>
+          </div>
+          <button id="btn-shortlink" onclick="openShortlinkGate()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white btn-flame shrink-0">
+            Buka
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-neutral-300" data-i18n="socialLabel">B. Verifikasi Sosial</span>
+            <span id="social-counter" class="text-[11px] font-mono-code font-bold text-orange-400">0 / 2</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-red-600/20 text-red-500 flex items-center justify-center shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-white">1. Subscribe YouTube</p>
+                <p class="text-[10px] text-neutral-400">@promods-w3f</p>
+              </div>
+            </div>
+            <a
+              id="btn-yt"
+              href="https://youtube.com/@promods-w3f?si=VkNAirlKza7bYMqq"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="return handleYtTaskClick(event)"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-neutral-500 border border-white/10 inline-flex items-center justify-center shrink-0 transition"
+            >
+              Verify 1
+            </a>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.41 1.3-1.94 1.38-.5.07-1.12.11-1.8-.11-.41-.13-.95-.31-1.63-.6-2.86-1.24-4.73-4.14-4.87-4.33-.14-.19-1.16-1.55-1.16-2.95 0-1.4.73-2.09.99-2.37.26-.28.57-.35.76-.35.19 0 .38 0 .55.01.18.01.42-.07.65.49.24.58.81 1.98.88 2.12.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.37-.43.5-.14.14-.29.29-.12.57.17.28.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.29 1.41.28.14.45.12.62-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.64-.14.26.1 1.67.79 1.95.93.28.14.47.21.54.33.07.12.07.69-.17 1.37z"/></svg>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-white">2. Join WhatsApp Channel</p>
+                <p class="text-[10px] text-neutral-400">DAMXIT Dispatch</p>
+              </div>
+            </div>
+            <a
+              id="btn-wa"
+              href="https://whatsapp.com/channel/0029Vb6jgIa1XquUxeOJkS3Q"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="return handleWaTaskClick(event)"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-neutral-500 border border-white/10 inline-flex items-center justify-center shrink-0 transition"
+            >
+              Verify 2
+            </a>
+          </div>
+        </div>
+
+        <button id="btn-unlock-key" onclick="generateAndShowKey()" disabled class="w-full py-3.5 rounded-2xl btn-flame font-display font-bold text-sm tracking-widest uppercase text-white" data-i18n="generateBtn">
+          Generate Key →
+        </button>
+      </div>
+
+      <!-- STAGE 4: KEY DELIVERY -->
+      <div id="stage-4" class="stage-panel arena-card rounded-3xl p-6 space-y-6 text-center">
+        <div class="space-y-1">
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold tracking-[0.2em] text-emerald-400 uppercase" data-i18n="s4Badge">Akses Terbuka</span>
+          <h2 class="font-display font-bold text-2xl text-white glow-text" data-i18n="s4Title">Key Aktif Kamu</h2>
+        </div>
+
+        <div class="flex items-center justify-center gap-2 text-[11px] font-mono-code text-neutral-400 bg-black/40 border border-white/10 rounded-xl py-2 px-3">
+          <span id="out-char" class="text-orange-400 font-bold">VANGUARD</span>
+          <span>•</span>
+          <span id="out-callsign" class="text-white">DAMXIT</span>
+          <span>•</span>
+          <span id="out-plan" class="text-red-400 font-bold">3H</span>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-black/60 border border-orange-500/40 space-y-3">
+          <p class="text-[10px] uppercase tracking-[0.2em] text-neutral-400" data-i18n="keyCodeLabel">Kode Lisensi Unik</p>
+          <div id="key-output" class="font-mono-code font-bold text-xl tracking-wider text-orange-400 select-all break-all">
+            DX3H-0000-0000
+          </div>
+          <div class="flex items-center justify-center gap-2 text-xs text-neutral-400">
+            <span data-i18n="expiresLabel">Berakhir dalam:</span>
+            <span id="key-countdown" class="font-mono-code font-bold text-white">03:00:00</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="copyKey()" class="py-3 rounded-xl btn-flame font-display font-bold text-xs tracking-wider uppercase text-white" data-i18n="copyBtn">
+            Salin Key
+          </button>
+          <button onclick="resetSession()" class="py-3 rounded-xl bg-white/10 border border-white/15 font-display font-bold text-xs tracking-wider uppercase text-white hover:bg-white/15 transition" data-i18n="newBtn">
+            Key Baru
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: HISTORY ================= -->
+    <section id="tab-history" class="tab-view space-y-4">
+      <div class="arena-card rounded-3xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display font-bold text-xl text-white" data-i18n="histTitle">Riwayat Key</h2>
+          <button onclick="clearHistory()" class="text-[11px] font-bold text-red-400 hover:underline" data-i18n="clearBtn">Hapus Semua</button>
+        </div>
+        <div id="history-list" class="space-y-3 text-xs text-neutral-400">
+          <p class="text-center py-6 text-neutral-500">Belum ada key yang dibuat.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: DOWNLOADS ================= -->
+    <section id="tab-downloads" class="tab-view space-y-4">
+      <div class="arena-card rounded-3xl p-6 space-y-4">
+        <h2 class="font-display font-bold text-xl text-white" data-i18n="dlTitle">Unduhan APK</h2>
+        <div class="space-y-3">
+          <div class="p-4 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between">
+            <div>
+              <p class="text-sm font-bold text-white">DAMXIT VIP v4.2</p>
+              <p class="text-[11px] text-neutral-400">Android 8+ • 48 MB</p>
+            </div>
+            <button onclick="showToast('Memulai unduhan DAMXIT VIP v4.2...')" class="px-4 py-2 rounded-xl btn-flame text-xs font-bold text-white">APK</button>
+          </div>
+          <div class="p-4 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between">
+            <div>
+              <p class="text-sm font-bold text-white">DAMXIT LITE v2.1</p>
+              <p class="text-[11px] text-neutral-400">Low-End Device • 22 MB</p>
+            </div>
+            <button onclick="showToast('Memulai unduhan DAMXIT LITE v2.1...')" class="px-4 py-2 rounded-xl btn-flame text-xs font-bold text-white">APK</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: HELP ================= -->
+    <section id="tab-help" class="tab-view space-y-4">
+      <div class="arena-card rounded-3xl p-6 space-y-5">
+        <h2 class="font-display font-bold text-xl text-white" data-i18n="helpTitle">Bantuan & Komunitas</h2>
+
+        <a
+          href="https://youtube.com/@promods-w3f?si=VkNAirlKza7bYMqq"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="p-4 rounded-2xl bg-red-600/15 border border-red-500/35 flex items-center justify-between gap-3 hover:bg-red-600/20 transition"
+        >
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-red-600/25 text-red-400 flex items-center justify-center shrink-0">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-white">YouTube Channel</p>
+              <p class="text-[11px] text-red-300">@promods-w3f</p>
+            </div>
+          </div>
+          <span class="text-red-400 text-sm font-bold">→</span>
+        </a>
+
+        <a
+          href="https://whatsapp.com/channel/0029Vb6jgIa1XquUxeOJkS3Q"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="p-4 rounded-2xl bg-emerald-600/15 border border-emerald-500/35 flex items-center justify-between gap-3 hover:bg-emerald-600/20 transition"
+        >
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-600/25 text-emerald-400 flex items-center justify-center shrink-0">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.07c-.24.68-1.41 1.3-1.94 1.38-.5.07-1.12.11-1.8-.11-.41-.13-.95-.31-1.63-.6-2.86-1.24-4.73-4.14-4.87-4.33-.14-.19-1.16-1.55-1.16-2.95 0-1.4.73-2.09.99-2.37.26-.28.57-.35.76-.35.19 0 .38 0 .55.01.18.01.42-.07.65.49.24.58.81 1.98.88 2.12.07.14.12.31.02.5-.1.19-.15.31-.29.48-.14.17-.3.37-.43.5-.14.14-.29.29-.12.57.17.28.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.29 1.41.28.14.45.12.62-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.64-.14.26.1 1.67.79 1.95.93.28.14.47.21.54.33.07.12.07.69-.17 1.37z"/></svg>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-white">WhatsApp Channel</p>
+              <p class="text-[11px] text-emerald-300">Update & Key Dispatch</p>
+            </div>
+          </div>
+          <span class="text-emerald-400 text-sm font-bold">→</span>
+        </a>
+
+        <div class="space-y-3 text-xs text-neutral-300">
+          <div class="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-1">
+            <p class="font-bold text-white">Kenapa key selalu berbeda?</p>
+            <p class="text-neutral-400">Setiap sesi baru membuat kombinasi kode unik yang tidak berulang demi keamanan akses.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-1">
+            <p class="font-bold text-white">Tombol Verify terkunci?</p>
+            <p class="text-neutral-400">Pastikan kamu sudah menyelesaikan langkah A (Shortlink) dan Task 1 secara berurutan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="sl-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-5">
+    <div class="arena-card rounded-3xl p-6 max-w-xs w-full text-center space-y-5">
+      <h3 class="font-display font-bold text-lg text-white">Shortlink Gate</h3>
+      <p class="text-xs text-neutral-400">Tunggu sebentar agar gerbang verifikasi terbuka otomatis.</p>
+      <div class="text-4xl font-mono-code font-bold text-orange-400" id="sl-timer">3</div>
+      <button id="sl-done-btn" onclick="finishShortlink()" disabled class="w-full py-3 rounded-xl btn-flame font-display font-bold text-xs uppercase text-white">
+        Lanjutkan
+      </button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav fixed bottom-0 left-0 right-0 z-40">
+    <div class="max-w-md mx-auto grid grid-cols-4">
+      <button onclick="switchTab('getkey', this)" class="nav-btn active relative py-3 flex flex-col items-center gap-1 text-neutral-400 transition">
+        <span class="nav-indicator absolute top-0 w-10 h-0.5 rounded-full bg-orange-500"></span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        <span class="text-[10px] font-semibold">Get Key</span>
+      </button>
+      <button onclick="switchTab('history', this)" class="nav-btn relative py-3 flex flex-col items-center gap-1 text-neutral-400 transition">
+        <span class="nav-indicator absolute top-0 w-10 h-0.5 rounded-full bg-orange-500"></span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        <span class="text-[10px] font-semibold">History</span>
+      </button>
+      <button onclick="switchTab('downloads', this)" class="nav-btn relative py-3 flex flex-col items-center gap-1 text-neutral-400 transition">
+        <span class="nav-indicator absolute top-0 w-10 h-0.5 rounded-full bg-orange-500"></span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span class="text-[10px] font-semibold">Downloads</span>
+      </button>
+      <button onclick="switchTab('help', this)" class="nav-btn relative py-3 flex flex-col items-center gap-1 text-neutral-400 transition">
+        <span class="nav-indicator absolute top-0 w-10 h-0.5 rounded-full bg-orange-500"></span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span class="text-[10px] font-semibold">Help</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    let lang = 'id';
+    let sfxEnabled = true;
+    let selectedChar = 'VANGUARD';
+    let selectedPlan = '3H';
+    let shortlinkDone = false;
+    let ytDone = false;
+    let waDone = false;
+    let currentKey = '';
+    let countdownInterval = null;
+    let audioCtx = null;
+
+    function playSfx(type) {
+      if (!sfxEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+
+        if (type === 'click') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(660, now + 0.09);
+          osc.frequency.setValueAtTime(880, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      document.getElementById('btn-sfx').textContent = sfxEnabled ? 'SFX: ON' : 'SFX: OFF';
+      if (sfxEnabled) playSfx('click');
+    }
+
+    const i18n = {
+      id: {
+        s1Badge: 'Tahap 01 • Keamanan',
+        s1Title: 'Verifikasi Manusia',
+        s1Desc: 'Tahan tombol pemindai di bawah hingga cincin energi penuh untuk membuktikan kamu bukan bot.',
+        holdText: 'Tahan',
+        s2Badge: 'Tahap 02 • Identitas',
+        s2Title: 'Profil Operator',
+        s2Desc: 'Pilih karakter, isi callsign, dan tautkan akun Google.',
+        charLabel: 'Pilih Karakter',
+        nameLabel: 'Callsign / Nama',
+        googleLabel: 'Akun Google',
+        nextBtn: 'Lanjutkan →',
+        s3Badge: 'Tahap 03 • Akses',
+        s3Title: 'Paket & Verifikasi',
+        s3Desc: 'Pilih durasi key dan selesaikan verifikasi untuk membuka akses.',
+        slTitle: 'A. Lewati Shortlink',
+        slDesc: 'Buka gerbang verifikasi utama',
+        socialLabel: 'B. Verifikasi Sosial',
+        generateBtn: 'Generate Key →',
+        s4Badge: 'Akses Terbuka',
+        s4Title: 'Key Aktif Kamu',
+        keyCodeLabel: 'Kode Lisensi Unik',
+        expiresLabel: 'Berakhir dalam:',
+        copyBtn: 'Salin Key',
+        newBtn: 'Key Baru',
+        histTitle: 'Riwayat Key',
+        clearBtn: 'Hapus Semua',
+        dlTitle: 'Unduhan APK',
+        helpTitle: 'Bantuan & Komunitas'
+      },
+      en: {
+        s1Badge: 'Stage 01 • Security',
+        s1Title: 'Human Verification',
+        s1Desc: 'Hold the biometric scanner below until the energy ring fills to prove you are not a bot.',
+        holdText: 'Hold',
+        s2Badge: 'Stage 02 • Identity',
+        s2Title: 'Operator Profile',
+        s2Desc: 'Pick a character, enter your callsign, and link a Google account.',
+        charLabel: 'Select Character',
+        nameLabel: 'Callsign / Name',
+        googleLabel: 'Google Account',
+        nextBtn: 'Continue →',
+        s3Badge: 'Stage 03 • Access',
+        s3Title: 'Plan & Verification',
+        s3Desc: 'Choose a duration and finish verification to unlock your key.',
+        slTitle: 'A. Pass Shortlink',
+        slDesc: 'Unlock the main verification gate',
+        socialLabel: 'B. Social Verification',
+        generateBtn: 'Generate Key →',
+        s4Badge: 'Access Granted',
+        s4Title: 'Your Active Key',
+        keyCodeLabel: 'Unique License Key',
+        expiresLabel: 'Expires in:',
+        copyBtn: 'Copy Key',
+        newBtn: 'New Key',
+        histTitle: 'Key History',
+        clearBtn: 'Clear All',
+        dlTitle: 'APK Downloads',
+        helpTitle: 'Help & Community'
+      }
+    };
+
+    function toggleLang() {
+      lang = lang === 'id' ? 'en' : 'id';
+      document.getElementById('btn-lang').textContent = lang.toUpperCase();
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+      playSfx('click');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-[-10px]');
+      t.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        t.classList.add('opacity-0', 'translate-y-[-10px]');
+        t.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (tab === 'history') renderHistory();
+      playSfx('click');
+    }
+
+    function setStage(num) {
+      document.querySelectorAll('.stage-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('stage-' + num).classList.add('active');
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('step-bar-' + i).style.width = i <= num ? '100%' : '0%';
+      }
+    }
+
+    const holdBtn = document.getElementById('bio-hold-btn');
+    const ring = document.getElementById('bio-progress');
+    const bioHint = document.getElementById('bio-hint');
+    let holdProgress = 0;
+    let holdTimer = null;
+
+    function startHold(e) {
+      e.preventDefault();
+      if (holdProgress >= 100) return;
+      clearInterval(holdTimer);
+      holdTimer = setInterval(() => {
+        holdProgress = Math.min(100, holdProgress + 4);
+        const offset = 440 - (440 * holdProgress) / 100;
+        ring.style.strokeDashoffset = offset;
+        bioHint.textContent = `${holdProgress}% • SCANNING`;
+        if (holdProgress >= 100) {
+          clearInterval(holdTimer);
+          bioHint.textContent = '100% • VERIFIED';
+          playSfx('success');
+          showToast(lang === 'id' ? 'Verifikasi manusia berhasil!' : 'Human verification passed!');
+          setTimeout(() => setStage(2), 450);
+        }
+      }, 40);
+    }
+
+    function stopHold() {
+      if (holdProgress >= 100) return;
+      clearInterval(holdTimer);
+      holdProgress = 0;
+      ring.style.strokeDashoffset = 440;
+      bioHint.textContent = '0% • STANDBY';
+    }
+
+    holdBtn.addEventListener('mousedown', startHold);
+    holdBtn.addEventListener('touchstart', startHold, { passive: false });
+    window.addEventListener('mouseup', stopHold);
+    window.addEventListener('touchend', stopHold);
+
+    function selectChar(name, el) {
+      selectedChar = name;
+      document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      playSfx('click');
+    }
+
+    function randomCallsign() {
+      const tags = ['DAMXIT_X', 'VIPER_99', 'RED_FANG', 'FIRE_ID', 'CYBER_DX', 'APEX_PRO'];
+      document.getElementById('input-callsign').value = tags[Math.floor(Math.random() * tags.length)] + Math.floor(Math.random() * 90 + 10);
+      playSfx('click');
+    }
+
+    function goToStage3() {
+      const name = document.getElementById('input-callsign').value.trim();
+      const email = document.getElementById('input-email').value.trim();
+      if (!name) {
+        showToast(lang === 'id' ? 'Isi Callsign terlebih dahulu!' : 'Please enter a Callsign!');
+        return;
+      }
+      if (!email || !email.includes('@')) {
+        showToast(lang === 'id' ? 'Masukkan email Google yang valid!' : 'Enter a valid Google email!');
+        return;
+      }
+      playSfx('success');
+      setStage(3);
+    }
+
+    function selectPlan(plan, el) {
+      selectedPlan = plan;
+      document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      playSfx('click');
+    }
+
+    function openShortlinkGate() {
+      if (shortlinkDone) return;
+      const modal = document.getElementById('sl-modal');
+      const timerEl = document.getElementById('sl-timer');
+      const doneBtn = document.getElementById('sl-done-btn');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      doneBtn.disabled = true;
+      let left = 3;
+      timerEl.textContent = left;
+      playSfx('click');
+
+      const iv = setInterval(() => {
+        left--;
+        timerEl.textContent = left;
+        if (left <= 0) {
+          clearInterval(iv);
+          doneBtn.disabled = false;
+        }
+      }, 1000);
+    }
+
+    function finishShortlink() {
+      shortlinkDone = true;
+      const modal = document.getElementById('sl-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+
+      const btn = document.getElementById('btn-shortlink');
+      btn.textContent = 'Done ✓';
+      btn.disabled = true;
+      btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 shrink-0';
+
+      const yt = document.getElementById('btn-yt');
+      yt.className = 'px-3.5 py-2 rounded-xl text-xs font-bold text-white btn-flame inline-flex items-center justify-center shrink-0 transition';
+
+      playSfx('success');
+      showToast(lang === 'id' ? 'Shortlink selesai! Lanjut Verify 1.' : 'Shortlink done! Proceed to Verify 1.');
+    }
+
+    function handleYtTaskClick(e) {
+      if (!shortlinkDone || ytDone) {
+        e.preventDefault();
+        return false;
+      }
+      completeTask('yt');
+      showToast(lang === 'id' ? 'Membuka YouTube @promods-w3f...' : 'Opening YouTube @promods-w3f...');
+      return true;
+    }
+
+    function handleWaTaskClick(e) {
+      if (!shortlinkDone || !ytDone || waDone) {
+        e.preventDefault();
+        return false;
+      }
+      completeTask('wa');
+      showToast(lang === 'id' ? 'Membuka WhatsApp Channel DAMXIT...' : 'Opening DAMXIT WhatsApp Channel...');
+      return true;
+    }
+
+    function completeTask(type) {
+      if (!shortlinkDone) return;
+      if (type === 'yt' && !ytDone) {
+        ytDone = true;
+        const yt = document.getElementById('btn-yt');
+        yt.textContent = 'Done ✓';
+        yt.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 inline-flex items-center justify-center shrink-0 transition';
+
+        const wa = document.getElementById('btn-wa');
+        wa.className = 'px-3.5 py-2 rounded-xl text-xs font-bold text-white btn-flame inline-flex items-center justify-center shrink-0 transition';
+
+        document.getElementById('social-counter').textContent = '1 / 2';
+        playSfx('click');
+      } else if (type === 'wa' && ytDone && !waDone) {
+        waDone = true;
+        const wa = document.getElementById('btn-wa');
+        wa.textContent = 'Done ✓';
+        wa.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 inline-flex items-center justify-center shrink-0 transition';
+
+        document.getElementById('social-counter').textContent = '2 / 2';
+        document.getElementById('btn-unlock-key').disabled = false;
+        playSfx('success');
+      }
+    }
+
+    function randomSegment(len) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let res = '';
+      for (let i = 0; i < len; i++) res += chars.charAt(Math.floor(Math.random() * chars.length));
+      return res;
+    }
+
+    function generateUniqueKey() {
+      const prefix = selectedPlan === '5H' ? 'DX5H' : 'DX3H';
+      const used = JSON.parse(localStorage.getItem('damxit_keys') || '[]').map(item => item.key);
+      let key;
+      do {
+        key = `${prefix}-${randomSegment(4)}-${randomSegment(4)}`;
+      } while (used.includes(key));
+      return key;
+    }
+
+    function generateAndShowKey() {
+      const callsign = document.getElementById('input-callsign').value.trim();
+      const email = document.getElementById('input-email').value.trim();
+      currentKey = generateUniqueKey();
+
+      document.getElementById('out-char').textContent = selectedChar;
+      document.getElementById('out-callsign').textContent = callsign;
+      document.getElementById('out-plan').textContent = selectedPlan;
+
+      const hist = JSON.parse(localStorage.getItem('damxit_keys') || '[]');
+      hist.unshift({
+        key: currentKey,
+        plan: selectedPlan,
+        char: selectedChar,
+        callsign,
+        email,
+        time: new Date().toLocaleString()
+      });
+      localStorage.setItem('damxit_keys', JSON.stringify(hist.slice(0, 20)));
+
+      setStage(4);
+      playSfx('success');
+
+      const outEl = document.getElementById('key-output');
+      let ticks = 0;
+      const scrambleIv = setInterval(() => {
+        ticks++;
+        if (ticks >= 14) {
+          clearInterval(scrambleIv);
+          outEl.textContent = currentKey;
+        } else {
+          outEl.textContent = `DX${selectedPlan[0]}H-${randomSegment(4)}-${randomSegment(4)}`;
+        }
+      }, 45);
+
+      startCountdown(selectedPlan === '5H' ? 5 * 3600 : 3 * 3600);
+    }
+
+    function startCountdown(seconds) {
+      clearInterval(countdownInterval);
+      let rem = seconds;
+      const el = document.getElementById('key-countdown');
+      const update = () => {
+        const h = String(Math.floor(rem / 3600)).padStart(2, '0');
+        const m = String(Math.floor((rem % 3600) / 60)).padStart(2, '0');
+        const s = String(rem % 60).padStart(2, '0');
+        el.textContent = `${h}:${m}:${s}`;
+        if (rem > 0) rem--;
+      };
+      update();
+      countdownInterval = setInterval(update, 1000);
+    }
+
+    function copyKey() {
+      navigator.clipboard.writeText(currentKey).then(() => {
+        playSfx('success');
+        showToast(lang === 'id' ? 'Key berhasil disalin!' : 'Key copied to clipboard!');
+      });
+    }
+
+    function resetSession() {
+      shortlinkDone = false;
+      ytDone = false;
+      waDone = false;
+      holdProgress = 0;
+      ring.style.strokeDashoffset = 440;
+      bioHint.textContent = '0% • STANDBY';
+
+      const slBtn = document.getElementById('btn-shortlink');
+      slBtn.disabled = false;
+      slBtn.textContent = 'Buka';
+      slBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold text-white btn-flame shrink-0';
+
+      const ytBtn = document.getElementById('btn-yt');
+      ytBtn.textContent = 'Verify 1';
+      ytBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-neutral-500 border border-white/10 inline-flex items-center justify-center shrink-0 transition';
+
+      const waBtn = document.getElementById('btn-wa');
+      waBtn.textContent = 'Verify 2';
+      waBtn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-neutral-500 border border-white/10 inline-flex items-center justify-center shrink-0 transition';
+
+      document.getElementById('social-counter').textContent = '0 / 2';
+      document.getElementById('btn-unlock-key').disabled = true;
+
+      clearInterval(countdownInterval);
+      setStage(1);
+      playSfx('click');
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('history-list');
+      const hist = JSON.parse(localStorage.getItem('damxit_keys') || '[]');
+      if (hist.length === 0) {
+        list.innerHTML = `<p class="text-center py-6 text-neutral-500">${lang === 'id' ? 'Belum ada key yang dibuat.' : 'No keys generated yet.'}</p>`;
+        return;
+      }
+      list.innerHTML = hist.map(item => `
+        <div class="p-3.5 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between gap-2">
+          <div class="space-y-0.5">
+            <p class="font-mono-code font-bold text-orange-400 text-xs">${item.key}</p>
+            <p class="text-[10px] text-neutral-400">${item.char} • ${item.callsign} • ${item.plan}</p>
+          </div>
+          <button onclick="navigator.clipboard.writeText('${item.key}'); showToast('Key disalin!')" class="px-3 py-1.5 rounded-lg bg-white/10 text-[10px] font-bold text-white hover:bg-orange-500/30 transition">
+            Copy
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function clearHistory() {
+      localStorage.removeItem('damxit_keys');
+      renderHistory();
+      showToast(lang === 'id' ? 'Riwayat dihapus.' : 'History cleared.');
+    }
+
+    const canvas = document.getElementById('ember-canvas');
+    const ctx = canvas.getContext('2d');
+    let embers = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    for (let i = 0; i < 32; i++) {
+      embers.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.2 + 0.6,
+        vy: Math.random() * 0.7 + 0.25,
+        vx: (Math.random() - 0.5) * 0.3,
+        alpha: Math.random() * 0.7 + 0.2
+      });
+    }
+
+    function animateEmbers() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      embers.forEach(p => {
+        p.y -= p.vy;
+        p.x += p.vx;
+        if (p.y < -10) {
+          p.y = canvas.height + 10;
+          p.x = Math.random() * canvas.width;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(249, 115, 22, ${p.alpha})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(animateEmbers);
+    }
+    animateEmbers();
+  </script>
+</body>
+</html>
